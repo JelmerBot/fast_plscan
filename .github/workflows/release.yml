@@ -11,6 +11,8 @@ on:
 
 jobs:
   build_wheels:
+    permissions:
+      contents: read
     uses: ./.github/workflows/_build_wheels.yml
     secrets: inherit
 
