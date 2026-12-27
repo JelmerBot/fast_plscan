@@ -2,12 +2,12 @@ import numpy as np
 from scipy.sparse.csgraph import connected_components
 
 from fast_plscan._api import (
-    SparseGraph,
-    SpanningTree,
-    LinkageTree,
     CondensedTree,
     LeafTree,
+    LinkageTree,
     PersistenceTrace,
+    SpanningTree,
+    SparseGraph,
 )
 from fast_plscan._helpers import to_scipy_csr
 

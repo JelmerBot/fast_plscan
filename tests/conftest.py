@@ -1,16 +1,16 @@
-import pytest
-import numpy as np
 import matplotlib
+import numpy as np
+import pytest
 
 matplotlib.use("Agg")
 from scipy import sparse as sp
 from scipy.spatial.distance import pdist, squareform
-from sklearn.neighbors._kd_tree import KDTree32
 from sklearn.neighbors._ball_tree import BallTree32
+from sklearn.neighbors._kd_tree import KDTree32
 
 from fast_plscan import PLSCAN
+from fast_plscan._api import get_max_threads, set_num_threads
 from fast_plscan._helpers import distance_matrix_to_csr, knn_to_csr
-from fast_plscan._api import set_num_threads, get_max_threads
 
 # used to select which input the algorithm should use (X or X_bool)
 boolean_metrics = {

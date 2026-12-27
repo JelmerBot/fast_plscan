@@ -1,25 +1,25 @@
 """Public API for plotting and exporting condensed trees, leaf trees, and
 persistence traces."""
 
-import numpy as np
-import matplotlib.pyplot as plt
-
-from scipy.stats import rankdata
-from matplotlib.collections import LineCollection, PatchCollection
-from matplotlib.patches import Ellipse
-from matplotlib.colors import Colormap, BoundaryNorm
 from typing import Any, Literal
 
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.collections import LineCollection, PatchCollection
+from matplotlib.colors import BoundaryNorm, Colormap
+from matplotlib.patches import Ellipse
+from scipy.stats import rankdata
+
+from ._api import CondensedTree as CondensedTreeTuple
+from ._api import LeafTree as LeafTreeTuple
+from ._api import PersistenceTrace as PersistenceTraceTuple
 from ._api import (
-    LeafTree as LeafTreeTuple,
-    CondensedTree as CondensedTreeTuple,
-    PersistenceTrace as PersistenceTraceTuple,
-    compute_distance_icicles,
     compute_density_icicles,
+    compute_distance_icicles,
 )
 
 
-class CondensedTree(object):
+class CondensedTree:
     """
     A tree/forest describing which clusters exist and how they split along
     descending distances. Unlike in HDBSCAN*, this version can represent a
@@ -105,13 +105,13 @@ class CondensedTree(object):
             )
 
         return DataFrame(
-            dict(
-                parent=self._tree.parent,
-                child=self._tree.child,
-                distance=self._tree.distance,
-                density=np.exp(-self._tree.distance),
-                child_size=self._tree.child_size,
-            )
+            {
+                "parent": self._tree.parent,
+                "child": self._tree.child,
+                "distance": self._tree.distance,
+                "density": np.exp(-self._tree.distance),
+                "child_size": self._tree.child_size,
+            }
         )
 
     def to_networkx(self):
@@ -257,7 +257,7 @@ class CondensedTree(object):
         )
 
         # Prepare the labels
-        _label_kws = dict(ha="center", va="top", fontsize=8)
+        _label_kws = {"ha": "center", "va": "top", "fontsize": 8}
         if label_kws is not None:
             _label_kws.update(label_kws)
 
@@ -339,24 +339,23 @@ class CondensedTree(object):
                     ellipse = Ellipse(
                         center, leaf_separation / 2 + width / 2, 1.4 * height
                     )
-                    if label_clusters:
-                        if segment_idx in self._chosen_segments:
-                            plt.text(
-                                x_coords[segment_idx],
-                                ellipse.get_corners()[0][1],
-                                len(ellipses),
-                                **_label_kws,
-                            )
+                    if label_clusters and segment_idx in self._chosen_segments:
+                        plt.text(
+                            x_coords[segment_idx],
+                            ellipse.get_corners()[0][1],
+                            len(ellipses),
+                            **_label_kws,
+                        )
                     if select_clusters:
                         ellipses.append(ellipse)
 
         # Plot the lines and ellipses
-        _connect_line_kws = dict(linestyle="-", color="black", linewidth=0.5)
+        _connect_line_kws = {"linestyle": "-", "color": "black", "linewidth": 0.5}
         if connect_line_kws is not None:
             _connect_line_kws.update(connect_line_kws)
         plt.gca().add_collection(LineCollection(connecting_lines, **_connect_line_kws))
 
-        _continuation_line_kws = dict(linestyle=":", color="black", linewidth=1)
+        _continuation_line_kws = {"linestyle": ":", "color": "black", "linewidth": 1}
         if continuation_line_kws is not None:
             _continuation_line_kws.update(continuation_line_kws)
         plt.gca().add_collection(
@@ -379,7 +378,7 @@ class CondensedTree(object):
         # Plot the colorbar
         if colorbar and bar is not None:
             if colorbar_kws is None:
-                colorbar_kws = dict()
+                colorbar_kws = {}
 
             if "fraction" in colorbar_kws:
                 bbox = plt.gca().get_window_extent()
@@ -444,7 +443,7 @@ class CondensedTree(object):
 
     def _x_coords(self, parents: np.ndarray[tuple[int], np.dtype[np.uint32]]):
         """Get the x-coordinates of the segments in the condensed tree."""
-        children = dict()
+        children = {}
         for child_idx, parent_idx in enumerate(parents[1:], 1):
             if parent_idx not in children:
                 children[parent_idx] = []
@@ -459,7 +458,7 @@ class CondensedTree(object):
         return x_coords
 
 
-class LeafTree(object):
+class LeafTree:
     """
     A tree describing which clusters exist and how they split along increasing
     minimum cluster size thresholds. See the documentation for the `to_*`
@@ -553,13 +552,13 @@ class LeafTree(object):
             )
 
         return DataFrame(
-            dict(
-                parent=self._tree.parent,
-                min_distance=self._tree.min_distance,
-                max_distance=self._tree.max_distance,
-                min_size=self._tree.min_size,
-                max_size=self._tree.max_size,
-            )
+            {
+                "parent": self._tree.parent,
+                "min_distance": self._tree.min_distance,
+                "max_distance": self._tree.max_distance,
+                "min_size": self._tree.min_size,
+                "max_size": self._tree.max_size,
+            }
         )
 
     def to_networkx(self):
@@ -592,7 +591,7 @@ class LeafTree(object):
         nx.set_edge_attributes(
             g,
             {
-                (i + self._num_points, pt): dict(size=size, distance=dist)
+                (i + self._num_points, pt): {"size": size, "distance": dist}
                 for i, (pt, size, dist) in enumerate(
                     zip(self._tree.parent, self._tree.max_size, self._tree.max_distance)
                 )
@@ -601,12 +600,12 @@ class LeafTree(object):
         nx.set_node_attributes(
             g,
             {
-                (i + self._num_points): dict(
-                    min_size=min_size,
-                    max_size=max_size,
-                    min_distance=min_dist,
-                    max_distance=max_dist,
-                )
+                (i + self._num_points): {
+                    "min_size": min_size,
+                    "max_size": max_size,
+                    "min_distance": min_dist,
+                    "max_distance": max_dist,
+                }
                 for i, (min_size, max_size, min_dist, max_dist) in enumerate(
                     zip(
                         self._tree.min_size,
@@ -679,19 +678,19 @@ class LeafTree(object):
         x_coords = self._x_coords(parents) * leaf_separation
 
         # Prepare the labels
-        _label_kws = dict(ha="center", va="bottom", fontsize=8)
+        _label_kws = {"ha": "center", "va": "bottom", "fontsize": 8}
         if label_kws is not None:
             _label_kws.update(label_kws)
 
         # vertical lines connecting death of leaf cluster to birth of parent cluster
         parent_lines = []
-        _parent_line_kws = dict(linestyle=":", color="black", linewidth=0.5)
+        _parent_line_kws = {"linestyle": ":", "color": "black", "linewidth": 0.5}
         if parent_line_kws is not None:
             _parent_line_kws.update(parent_line_kws)
 
         # horizontal lines connecting leaf cluster to its parent cluster
         connect_lines = []
-        _connect_line_kws = dict(linestyle="-", color="black", linewidth=0.5)
+        _connect_line_kws = {"linestyle": "-", "color": "black", "linewidth": 0.5}
         if connect_line_kws is not None:
             _connect_line_kws.update(connect_line_kws)
 
@@ -706,9 +705,7 @@ class LeafTree(object):
         if len(self._chosen_segments) == 0:
             best_size = self._tree.max_size[0] / 2
         else:
-            best_size = max(
-                self._tree.min_size[k] for k in self._chosen_segments.keys()
-            )
+            best_size = max(self._tree.min_size[k] for k in self._chosen_segments)
         cmap = plt.get_cmap(cmap)
         cmap_norm = BoundaryNorm(np.linspace(1, 10, 10), cmap.N)
         min_size_traces, width_traces = self._compute_icicle_traces(width)
@@ -773,14 +770,13 @@ class LeafTree(object):
                 width = width_trace[0] if width_trace.size > 0 else 0
                 width /= max_width
                 ellipse = Ellipse(center, leaf_separation / 2 + width / 2, 1.2 * height)
-                if label_clusters:
-                    if leaf_idx in self._chosen_segments:
-                        plt.text(
-                            center[0],
-                            best_size,
-                            len(ellipses),
-                            **_label_kws,
-                        )
+                if label_clusters and leaf_idx in self._chosen_segments:
+                    plt.text(
+                        center[0],
+                        best_size,
+                        len(ellipses),
+                        **_label_kws,
+                    )
                 if select_clusters:
                     ellipses.append(ellipse)
 
@@ -828,7 +824,7 @@ class LeafTree(object):
         # Plot the colorbar
         if colorbar and bar is not None:
             if colorbar_kws is None:
-                colorbar_kws = dict(extend="max")
+                colorbar_kws = {"extend": "max"}
 
             if "fraction" in colorbar_kws:
                 bbox = plt.gca().get_window_extent()
@@ -893,13 +889,12 @@ class LeafTree(object):
         np.minimum.at(min_pts, leaf_indices, condensed_tree.child[mask])
         for segment_idx in range(n_segments - 1, 0, -1):
             parent_idx = int(leaf_parent[segment_idx])
-            if min_pts[segment_idx] < min_pts[parent_idx]:
-                min_pts[parent_idx] = min_pts[segment_idx]
+            min_pts[parent_idx] = min(min_pts[parent_idx], min_pts[segment_idx])
         return min_pts
 
     def _x_coords(self, parents: np.ndarray[tuple[int], np.dtype[np.uint32]]):
         """Get the x-coordinates of the segments in the condensed tree."""
-        children = dict()
+        children = {}
         for child_idx, parent_idx in enumerate(parents[1:], 1):
             if (
                 parent_idx > 0
@@ -941,7 +936,7 @@ class LeafTree(object):
         return mid, count
 
 
-class PersistenceTrace(object):
+class PersistenceTrace:
     """
     A trace of total leaf cluster persistence across size thresholds.
 
@@ -995,7 +990,7 @@ class PersistenceTrace(object):
             )
 
         return DataFrame(
-            dict(min_size=self._trace.min_size, persistence=self._trace.persistence)
+            {"min_size": self._trace.min_size, "persistence": self._trace.persistence}
         )
 
     def plot(self, line_kws: dict[str, Any] | None = None):
@@ -1013,7 +1008,7 @@ class PersistenceTrace(object):
             Additional keyword arguments for the line plot.
         """
         if line_kws is None:
-            line_kws = dict()
+            line_kws = {}
 
         plt.plot(
             np.column_stack(

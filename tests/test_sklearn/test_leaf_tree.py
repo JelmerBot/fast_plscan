@@ -52,7 +52,7 @@ def test_export_leaf_tree_numpy(knn):
 def test_not_fitted_leaf_tree_attribute():
     c = PLSCAN()
     with pytest.raises(NotFittedError):
-        c.leaf_tree_
+        _ = c.leaf_tree_
 
 
 def test_leaf_tree_iter(knn):

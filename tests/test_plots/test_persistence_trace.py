@@ -1,7 +1,7 @@
 """Plot tests for persistence trace visualizations."""
 
-import pytest
 import matplotlib.pyplot as plt
+import pytest
 from matplotlib.testing.decorators import image_comparison
 
 from fast_plscan import PLSCAN
@@ -24,7 +24,7 @@ def test_persistence_trace(knn):
 def test_persistence_trace_args(knn):
     plt.figure()
     PLSCAN(min_samples=7, metric="precomputed").fit(knn).persistence_trace_.plot(
-        line_kws=dict(color="black", linewidth=0.5)
+        line_kws={"color": "black", "linewidth": 0.5}
     )
 
 

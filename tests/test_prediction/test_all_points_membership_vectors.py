@@ -7,8 +7,8 @@ from sklearn.exceptions import NotFittedError
 from fast_plscan import PLSCAN
 from fast_plscan.prediction import all_points_membership_vectors
 
-from ..checks import valid_membership_vectors, assert_zero_membership_across_components
-from ..conftest import numerical_balltree_metrics, boolean_metrics, duplicate_metrics
+from ..checks import assert_zero_membership_across_components, valid_membership_vectors
+from ..conftest import boolean_metrics, duplicate_metrics, numerical_balltree_metrics
 
 # --- Positive Input Modes
 

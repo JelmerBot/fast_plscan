@@ -1,22 +1,22 @@
 """Tests for the sklearn interface."""
 
-import pytest
 import numpy as np
-from sklearn.neighbors._kd_tree import KDTree32
+import pytest
 from sklearn.neighbors._ball_tree import BallTree32
+from sklearn.neighbors._kd_tree import KDTree32
 
 from fast_plscan import PLSCAN
 from fast_plscan._api import (
     Labelling,
-    SpanningTree,
     SpaceTree,
-    kdtree_query,
+    SpanningTree,
     balltree_query,
     check_node_data,
+    kdtree_query,
 )
 from fast_plscan.api import clusters_from_spanning_forest
 
-from ..conftest import numerical_balltree_metrics, duplicate_metrics, boolean_metrics
+from ..conftest import boolean_metrics, duplicate_metrics, numerical_balltree_metrics
 
 
 def test_clusters_from_empty_mst():
@@ -79,7 +79,7 @@ def test_c_type_pickles(kdtree):
     data, idx_array, raw_node_data, node_bounds = kdtree.get_arrays()
     tree = SpaceTree(data, idx_array, raw_node_data.view(np.float64), node_bounds)
     tree2 = pickle.loads(pickle.dumps(tree))
-    d2, idx2, nd2, nb2 = tree2
+    d2, idx2, nd2, _nb2 = tree2
     assert np.array_equal(d2, data)
     assert np.array_equal(idx2, idx_array)
     assert np.array_equal(nd2, raw_node_data.view(np.float64), equal_nan=True)
@@ -106,7 +106,7 @@ def test_kdtree_query_invalid_metrics(kdtree, metric, expected_message):
 )
 def test_space_tree_query(X, space_tree, metric):
     # Fill in defaults for parameterized metrics
-    metric_kws = dict()
+    metric_kws = {}
     if metric == "minkowski":
         metric_kws["p"] = 2.5
     elif metric == "seuclidean":
@@ -149,11 +149,11 @@ def test_space_tree_query(X, space_tree, metric):
 @pytest.mark.parametrize("metric", boolean_metrics)
 def test_ball_tree_boolean_query(X_bool, metric):
     # Fill in defaults for parameterized metrics
-    metric_kws = dict()
+    metric_kws = {}
     tree = BallTree32(X_bool, metric=metric, **metric_kws)
     data, idx_array, node_data, node_bounds = tree.get_arrays()
 
-    dists, indices = tree.query(data, 10)
+    dists, _indices = tree.query(data, 10)
     knn_csr = balltree_query(
         SpaceTree(data, idx_array, node_data.view(np.float64), node_bounds),
         10,

@@ -31,4 +31,4 @@ def test_export_persistence_trace_numpy(knn):
 def test_not_fitted_persistence_trace_attribute():
     c = PLSCAN()
     with pytest.raises(NotFittedError):
-        c.persistence_trace_
+        _ = c.persistence_trace_

@@ -1,43 +1,45 @@
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
-from typing import Any, Callable
 from scipy.sparse import csr_array
+from sklearn.metrics import pairwise_distances
 from sklearn.neighbors._ball_tree import BallTree32
 from sklearn.neighbors._kd_tree import KDTree32
-from sklearn.metrics import pairwise_distances
 
+from ._api import (
+    CondensedTree,
+    Labelling,
+    LeafTree,
+    LinkageTree,
+    PersistenceTrace,
+    SpaceTree,
+    SpanningTree,
+    SparseGraph,
+    balltree_query,
+    compute_cluster_labels,
+    compute_condensed_tree,
+    compute_density_persistence,
+    compute_distance_persistence,
+    compute_leaf_tree,
+    compute_linkage_tree,
+    compute_mutual_reachability,
+    compute_size_density_bi_persistence,
+    compute_size_distance_bi_persistence,
+    compute_size_persistence,
+    compute_spanning_tree_balltree,
+    compute_spanning_tree_kdtree,
+    extract_core_distances,
+    extract_spanning_forest,
+    get_dist,
+    kdtree_query,
+)
 from ._helpers import (
+    most_persistent_clusters,
     resolve_metric,
     resolve_metric_kws,
     sort_spanning_tree,
-    most_persistent_clusters,
     to_scipy_csr,
-)
-from ._api import (
-    get_dist,
-    LeafTree,
-    compute_leaf_tree,
-    Labelling,
-    compute_cluster_labels,
-    LinkageTree,
-    compute_linkage_tree,
-    CondensedTree,
-    compute_condensed_tree,
-    SpaceTree,
-    kdtree_query,
-    balltree_query,
-    PersistenceTrace,
-    compute_size_persistence,
-    compute_distance_persistence,
-    compute_density_persistence,
-    compute_size_distance_bi_persistence,
-    compute_size_density_bi_persistence,
-    SpanningTree,
-    extract_spanning_forest,
-    compute_spanning_tree_kdtree,
-    compute_spanning_tree_balltree,
-    SparseGraph,
-    extract_core_distances,
-    compute_mutual_reachability,
 )
 
 

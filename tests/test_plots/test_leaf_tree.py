@@ -1,7 +1,7 @@
 """Plot tests for leaf tree visualizations."""
 
-import pytest
 import matplotlib.pyplot as plt
+import pytest
 from matplotlib.testing.decorators import image_comparison
 
 from fast_plscan import PLSCAN
@@ -13,7 +13,7 @@ from fast_plscan import PLSCAN
 def test_leaf_tree(knn):
     plt.figure()
     PLSCAN(min_samples=7, metric="precomputed").fit(knn).leaf_tree_.plot(
-        colorbar_kws=dict(fraction=0.01),
+        colorbar_kws={"fraction": 0.01},
     )
 
 
@@ -30,9 +30,9 @@ def test_leaf_tree_args(knn):
         label_clusters=True,
         select_clusters=True,
         selection_palette="tab20",
-        connect_line_kws=dict(linewidth=0.4),
-        parent_line_kws=dict(color="red"),
-        label_kws=dict(color="red"),
+        connect_line_kws={"linewidth": 0.4},
+        parent_line_kws={"color": "red"},
+        label_kws={"color": "red"},
     )
 
 

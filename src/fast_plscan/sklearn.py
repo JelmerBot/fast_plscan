@@ -1,19 +1,23 @@
 """The public scikit-learn interface."""
 
+from numbers import Integral, Real
+from typing import Any, ClassVar
+
 import numpy as np
-from scipy.sparse import issparse, csr_array
 from scipy.signal import find_peaks
+from scipy.sparse import csr_array, issparse
 from scipy.spatial.distance import squareform
 from sklearn.base import BaseEstimator, ClusterMixin
+from sklearn.neighbors import BallTree, KDTree
 from sklearn.utils import check_array
-from sklearn.utils.validation import check_is_fitted, _check_sample_weight
-from sklearn.utils.validation import validate_data
-from sklearn.utils._param_validation import Interval, StrOptions, InvalidParameterError
-from sklearn.neighbors import KDTree, BallTree
-from numbers import Real, Integral
-from typing import Any
+from sklearn.utils._param_validation import Interval, InvalidParameterError, StrOptions
+from sklearn.utils.validation import (
+    _check_sample_weight,
+    check_is_fitted,
+    validate_data,
+)
 
-from ._helpers import distance_matrix_to_csr, knn_to_csr, remove_self_loops
+from . import plots
 from ._api import (
     SpanningTree,
     apply_distance_cut,
@@ -22,16 +26,16 @@ from ._api import (
     get_max_threads,
     set_num_threads,
 )
+from ._helpers import distance_matrix_to_csr, knn_to_csr, remove_self_loops
 from .api import (
-    compute_mutual_spanning_tree,
-    extract_mutual_spanning_forest,
     clusters_from_spanning_forest,
     compute_centroids_from_features,
     compute_exemplar_indices_from_trees,
     compute_medoid_indices_from_features,
     compute_medoid_indices_from_graph,
+    compute_mutual_spanning_tree,
+    extract_mutual_spanning_forest,
 )
-from . import plots
 
 
 class PLSCAN(ClusterMixin, BaseEstimator):
@@ -89,7 +93,7 @@ class PLSCAN(ClusterMixin, BaseEstimator):
     per-point bandwidth for the mutual reachability distance. Not available
     (``None``) when the input was a precomputed MST edge list.
     """
-    VALID_KDTREE_METRICS = [
+    VALID_KDTREE_METRICS: ClassVar[list[str]] = [
         "euclidean",
         "l2",
         "manhattan",
@@ -130,17 +134,17 @@ class PLSCAN(ClusterMixin, BaseEstimator):
     ``sokalsneath``).
     """
 
-    _parameter_constraints = dict(
-        min_samples=[Interval(Integral, 2, None, closed="left")],
-        space_tree=[StrOptions({"auto", "kd_tree", "ball_tree"})],
-        metric=[StrOptions({*VALID_BALLTREE_METRICS, "precomputed"})],
-        min_cluster_size=[None, Interval(Real, 2.0, None, closed="left")],
-        max_cluster_size=[Interval(Real, 2.0, None, closed="right")],
-        persistence_measure=[
+    _parameter_constraints: ClassVar[dict] = {
+        "min_samples": [Interval(Integral, 2, None, closed="left")],
+        "space_tree": [StrOptions({"auto", "kd_tree", "ball_tree"})],
+        "metric": [StrOptions({*VALID_BALLTREE_METRICS, "precomputed"})],
+        "min_cluster_size": [None, Interval(Real, 2.0, None, closed="left")],
+        "max_cluster_size": [Interval(Real, 2.0, None, closed="right")],
+        "persistence_measure": [
             StrOptions({"size", "distance", "density", "size-distance", "size-density"})
         ],
-        num_threads=[None, Interval(Integral, 1, None, closed="left")],
-    )
+        "num_threads": [None, Interval(Integral, 1, None, closed="left")],
+    }
 
     def __init__(
         self,
@@ -292,13 +296,16 @@ class PLSCAN(ClusterMixin, BaseEstimator):
                 raise InvalidParameterError(
                     "Minkowski distance requires a `metric_kws` 'p' parameter >= 1."
                 )
-        elif self.metric not in ["seuclidean", "mahalanobis"]:
-            if self.metric_kws is not None and len(self.metric_kws) > 0:
-                raise InvalidParameterError(
-                    "Metric keyword arguments are only supported for the "
-                    "'minkowski', 'seuclidean', and 'mahalanobis' metrics. "
-                    f"Got `metric_kws` for metric '{self.metric}' instead."
-                )
+        elif (
+            self.metric not in ["seuclidean", "mahalanobis"]
+            and self.metric_kws is not None
+            and len(self.metric_kws) > 0
+        ):
+            raise InvalidParameterError(
+                "Metric keyword arguments are only supported for the "
+                "'minkowski', 'seuclidean', and 'mahalanobis' metrics. "
+                f"Got `metric_kws` for metric '{self.metric}' instead."
+            )
 
         if self.metric != "precomputed":
             if self.space_tree == "auto":

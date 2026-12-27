@@ -5,7 +5,7 @@ import pytest
 
 from fast_plscan import PLSCAN
 
-from ..checks import valid_fitted_clustering_state, valid_spanning_forest, valid_labels
+from ..checks import valid_fitted_clustering_state, valid_labels, valid_spanning_forest
 
 
 def test_mst(X, mst):

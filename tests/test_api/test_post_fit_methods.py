@@ -9,7 +9,8 @@ from fast_plscan import (
     compute_medoid_indices_from_features,
     compute_medoid_indices_from_graph,
 )
-from ..checks import valid_medoid_indices, valid_centroids, valid_exemplar_indices
+
+from ..checks import valid_centroids, valid_exemplar_indices, valid_medoid_indices
 
 
 def test_compute_medoid_indices_from_features(X):

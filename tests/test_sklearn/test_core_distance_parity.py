@@ -9,7 +9,7 @@ from sklearn.metrics import pairwise_distances
 
 from fast_plscan import PLSCAN
 
-from ..conftest import numerical_balltree_metrics, boolean_metrics
+from ..conftest import boolean_metrics, numerical_balltree_metrics
 
 
 @pytest.mark.parametrize(
@@ -21,7 +21,7 @@ def test_equal_core_distances(X, space_tree, metric):
     if metric == "braycurtis":
         pytest.skip("Don't compare balltree braycurtis against scipy braycurtis")
 
-    metric_kws = dict()
+    metric_kws = {}
     if metric in ["p", "minkowski"]:
         metric_kws["p"] = 2.5
 
@@ -41,7 +41,7 @@ def test_equal_core_distances(X, space_tree, metric):
 
 @pytest.mark.parametrize("metric", boolean_metrics)
 def test_equal_core_distances_boolean(X_bool, metric):
-    metric_kws = dict()
+    metric_kws = {}
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DataConversionWarning)
         dists = pairwise_distances(X_bool, metric=metric, **metric_kws)
