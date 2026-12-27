@@ -88,6 +88,9 @@ jobs:
     needs: [pre_build, build_wheels]
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
     steps:
       - name: Check Workflow Status
         run: |
