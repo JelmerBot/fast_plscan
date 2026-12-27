@@ -48,7 +48,7 @@ def test_export_condensed_tree_numpy(knn):
 def test_not_fitted_condensed_tree_attribute():
     c = PLSCAN()
     with pytest.raises(NotFittedError):
-        c.condensed_tree_
+        _ = c.condensed_tree_
 
 
 def test_condensed_tree_iter(knn):

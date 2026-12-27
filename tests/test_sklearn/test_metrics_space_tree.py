@@ -13,7 +13,7 @@ from ..conftest import boolean_metrics
 @pytest.mark.parametrize("metric", PLSCAN.VALID_KDTREE_METRICS)
 @pytest.mark.parametrize("space_tree", ["kd_tree", "ball_tree"])
 def test_kdtree_l1_l2(X, metric, space_tree):
-    metric_kws = dict()
+    metric_kws = {}
     if metric in ["p", "minkowski"]:
         metric_kws["p"] = 2.5
 
@@ -97,27 +97,27 @@ def test_bad_metric_missing_p_parameter(X, metric):
 
 def test_bad_metric_kws_without_metric(X):
     with pytest.raises(InvalidParameterError):
-        PLSCAN(metric_kws=dict(p=2.0)).fit(X)
+        PLSCAN(metric_kws={"p": 2.0}).fit(X)
 
 
 def test_bad_metric_minkowski_unknown_kw(X):
     with pytest.raises(InvalidParameterError):
-        PLSCAN(metric="minkowski", metric_kws=dict(c=2.0)).fit(X)
+        PLSCAN(metric="minkowski", metric_kws={"c": 2.0}).fit(X)
 
 
 def test_bad_metric_minkowski_invalid_p(X):
     with pytest.raises(InvalidParameterError):
-        PLSCAN(metric="minkowski", metric_kws=dict(p=0.2)).fit(X)
+        PLSCAN(metric="minkowski", metric_kws={"p": 0.2}).fit(X)
 
 
 def test_bad_metric_p_unknown_kw(X):
     with pytest.raises(InvalidParameterError):
-        PLSCAN(metric="p", metric_kws=dict(c=2.0)).fit(X)
+        PLSCAN(metric="p", metric_kws={"c": 2.0}).fit(X)
 
 
 def test_bad_metric_p_invalid_p(X):
     with pytest.raises(InvalidParameterError):
-        PLSCAN(metric="p", metric_kws=dict(p=0.2)).fit(X)
+        PLSCAN(metric="p", metric_kws={"p": 0.2}).fit(X)
 
 
 def test_seuclidean_user_V(X):

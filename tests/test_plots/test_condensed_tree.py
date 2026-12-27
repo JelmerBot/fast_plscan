@@ -1,7 +1,7 @@
 """Plot tests for condensed tree visualizations."""
 
-import pytest
 import matplotlib.pyplot as plt
+import pytest
 from matplotlib.testing.decorators import image_comparison
 
 from fast_plscan import PLSCAN
@@ -50,10 +50,10 @@ def test_condensed_tree_args(knn):
         cmap="turbo",
         log_size=True,
         label_clusters=True,
-        continuation_line_kws=dict(color="red"),
-        connect_line_kws=dict(linewidth=0.4),
-        colorbar_kws=dict(fraction=0.01),
-        label_kws=dict(color="red"),
+        continuation_line_kws={"color": "red"},
+        connect_line_kws={"linewidth": 0.4},
+        colorbar_kws={"fraction": 0.01},
+        label_kws={"color": "red"},
     )
 
 

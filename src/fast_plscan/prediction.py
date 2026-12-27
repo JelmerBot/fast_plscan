@@ -1,14 +1,15 @@
 """Soft cluster membership prediction for fitted PLSCAN estimators."""
 
 import warnings
+
 import numpy as np
-from sklearn.metrics import pairwise_distances
 from sklearn.exceptions import DataConversionWarning
+from sklearn.metrics import pairwise_distances
 from sklearn.utils import check_array
 from sklearn.utils.validation import check_is_fitted
 
-from .sklearn import PLSCAN
 from ._helpers import resolve_metric, resolve_metric_kws, to_scipy_csr
+from .sklearn import PLSCAN
 
 
 def all_points_membership_vectors(

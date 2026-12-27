@@ -17,4 +17,4 @@ def test_export_single_linkage_tree_numpy(knn):
 def test_not_fitted_single_linkage_tree_attribute():
     c = PLSCAN()
     with pytest.raises(NotFittedError):
-        c.single_linkage_tree_
+        _ = c.single_linkage_tree_

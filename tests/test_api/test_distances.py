@@ -1,12 +1,13 @@
-import pytest
 import warnings
+
 import numpy as np
-from sklearn.metrics import pairwise_distances
+import pytest
 from sklearn.exceptions import DataConversionWarning
+from sklearn.metrics import pairwise_distances
 
 from fast_plscan import get_distance_callback
 
-from ..conftest import numerical_balltree_metrics, duplicate_metrics, boolean_metrics
+from ..conftest import boolean_metrics, duplicate_metrics, numerical_balltree_metrics
 
 
 @pytest.mark.parametrize("metric", [*numerical_balltree_metrics - duplicate_metrics])
@@ -14,7 +15,7 @@ def test_numerical_distance(X, metric):
     if metric == "braycurtis":
         pytest.skip("Don't compare balltree braycurtis against scipy braycurtis.")
 
-    metric_kws = dict()
+    metric_kws = {}
     if metric == "minkowski":
         metric_kws["p"] = 2.5
     if metric == "seuclidean":
@@ -30,7 +31,7 @@ def test_numerical_distance(X, metric):
 
 @pytest.mark.parametrize("metric", boolean_metrics)
 def test_boolean_distance(X_bool, metric):
-    metric_kws = dict()
+    metric_kws = {}
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DataConversionWarning)

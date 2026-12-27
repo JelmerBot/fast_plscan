@@ -4,10 +4,10 @@ import numpy as np
 from scipy.sparse import csr_array
 
 from ._api import (
-    SpanningTree,
     LeafTree,
-    apply_size_cut,
     PersistenceTrace,
+    SpanningTree,
+    apply_size_cut,
 )
 
 
@@ -199,7 +199,7 @@ def resolve_metric_kws(data, metric, metric_kws):
         A dictionary of resolved metric keyword arguments.
     """
     if metric_kws is None:
-        metric_kws = dict()
+        metric_kws = {}
 
     if metric == "seuclidean" and "V" not in metric_kws:
         metric_kws["V"] = np.var(data, axis=0)

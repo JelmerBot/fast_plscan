@@ -8,6 +8,7 @@ from fast_plscan import (
     compute_mutual_spanning_tree,
     extract_mutual_spanning_forest,
 )
+
 from ..checks import (
     valid_cluster_outputs,
     valid_core_distances,
