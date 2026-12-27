@@ -70,7 +70,7 @@ jobs:
       - uses: actions/cache/restore@v6
         id: cache
         with:
-          key: wheels-${{ hashFiles('src/**', 'tests/**', 'pyproject.toml', 'CMakeLists.txt', '.github/workflows/_build_wheels.yml') }}
+          key: wheels-${{ hashFiles('src/**', 'tests/**', 'pyproject.toml', 'uv.lock', 'CMakeLists.txt', '.github/workflows/_build_wheels.yml') }}
           path: /dev/null
           lookup-only: true
 
@@ -83,9 +83,26 @@ jobs:
     uses: ./.github/workflows/_build_wheels.yml
     secrets: inherit
 
+  test_locked:
+    name: Test (locked dependencies)
+    needs: pre_build
+    if: needs.pre_build.outputs.cache-hit != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+      - name: Install package and test dependencies from uv.lock
+        run: uv sync --frozen --group tests
+      - name: Run tests
+        run: uv run --no-sync pytest . --ignore=tests/test_plots
+
   pr_status:
     name: PR status
-    needs: [pre_build, build_wheels]
+    needs: [pre_build, build_wheels, test_locked]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -99,6 +116,7 @@ jobs:
           }
           exit_on_result "pre_build" "${{ needs.pre_build.result }}"
           exit_on_result "build_wheels" "${{ needs.build_wheels.result }}"
+          exit_on_result "test_locked" "${{ needs.test_locked.result }}"
       - uses: actions/cache/save@v6
         if: needs.pre_build.outputs.cache-hit != 'true'
         with:
